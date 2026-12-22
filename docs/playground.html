@@ -9,6 +9,18 @@
 <meta name="description" content="给 ZCode 的轻量 Skill。比较 GLM-5.4 启用 lean-work 前后的输出、模型用时和交付质量，下载 Skill，复测原题。">
 <meta property="og:title" content="lean-work · 少用 token，更快交付">
 <meta property="og:description" content="同一份任务，同一档 GLM-5.4。看启用 lean-work 前后的用量与交付结果。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="lean-work">
+<meta property="og:url" content="https://lean-work-3ojc.zai.site/">
+<meta property="og:image" content="https://lean-work-3ojc.zai.site/share.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="lean-work · 少用 token，更快交付。GLM-5.4 编程、办公和工程排障同题实测">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lean-work-3ojc.zai.site/share.png">
+<meta name="twitter:image:alt" content="lean-work · GLM-5.4 同题实测">
+<link rel="canonical" href="https://lean-work-3ojc.zai.site/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232339ed'/%3E%3Cpath fill='%23dbff61' d='M3 23 9 9h5L8 23zm8 0 6-14h5l-6 14zm8 0 6-14h5l-6 14z'/%3E%3C/svg%3E">
 <style>:root{--ink:#101932;--blue:#2339ed;--lime:#dbff61;--paper:#f2f5fc;--main:#3b4965;--sub:#54617b;--line:#cdd5e5;--green:#066049;--mono:"SF Mono","Menlo",monospace;font:16px/1.58 "Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:#fff}
 *{box-sizing:border-box}
@@ -98,7 +110,10 @@ tbody tr.focus td:last-child{font-weight:650;color:#162cbe}
 details{margin:26px 0 40px}
 summary{width:fit-content;color:var(--main);cursor:pointer;font-weight:550;font-size:15px}
 .credits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:15px;font-size:15px}
-footer{border-top:1px solid var(--line);color:var(--sub);font-size:14px;padding:20px 0 30px}
+footer{border-top:1px solid var(--line);color:var(--sub);font-size:14px;padding:20px 0 calc(58px + env(safe-area-inset-bottom,0px))}
+details a,.otherResults tbody a{color:var(--blue);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#9faafe;text-decoration-thickness:1px}
+details a:hover,.otherResults tbody a:hover{text-decoration-color:currentColor}
+#choose{scroll-margin-block-start:18px}
 @container(max-width:450px){
   th,td{font-size:14px;padding:9px 5px}
   .token{font-size:18px;min-width:28%;padding:8px}
@@ -299,13 +314,13 @@ h2 span{display:inline-block}
 </header>
 <main class="wrap">
 <section class="introCompare" aria-labelledby="comparisonTitle">
- <div class="cmpHead"><div><p class="kind">同题实测精选　/　工单接口修复 · GLM-5.4 最高档 · 首轮</p><h2 id="comparisonTitle">修好分页后，测试还多抓到一种错误。</h2></div><span class="vers">GLM-5.4 → GLM-5.4 + lean-work</span></div>
+ <div class="cmpHead"><div><p class="kind">工单接口修复　/　GLM-5.4 最高档</p><h2 id="comparisonTitle">修好分页后，测试还多抓到一种错误。</h2></div><span class="vers">GLM-5.4 → GLM-5.4 + lean-work</span></div>
  <div class="scores">
    <div><h3>输出 token 减少</h3><b>41.7<em>%</em></b><p>14,973 <span>→</span> 8,735</p></div>
    <div><h3>模型用时减少</h3><b>49.2<em>%</em></b><p>329.8 秒 <span>→</span> 167.5 秒</p></div>
    <div><h3>回归测试检出的错误</h3><b>13 <small>→</small> 14<em> 种</em></b><p>两组使用相同的 16 种错误</p></div>
  </div>
- <p class="oneResult"><b>多查出的是什么？</b> 请求每页 2 条，接口却回报每页 20 条。把这个错误放进修复文件的副本，只有启用 lean-work 后写的测试抓住了它。原本交付的两份修复文件完全相同，都通过了 846 项独立检查。</p>
+ <p class="oneResult"><b>多查出的是什么？</b> 请求每页 2 条，接口却回报每页 20 条。我们把这个错误放进同一份正确代码里。首轮中，只有启用 lean-work 后写的测试抓住了它。两组修好的接口代码完全相同，都通过了 846 项独立检查。</p>
  <details class="rep"><summary>换个顺序再测，结果如何？</summary>
  <p>再做一次工单任务，先启用 lean-work，再直接使用模型。两轮合计，输出从 43,379 降到 29,468 token，模型用时从 807.9 秒降到 489.9 秒。两轮都修复了分页。第二轮未启用时检出 16 种错误，启用后检出 12 种。上方的 13 和 14 只对应首轮。</p></details>
 </section>
@@ -314,10 +329,10 @@ h2 span{display:inline-block}
  <div class="compareNote">箭头左侧是直接使用 GLM-5.4 的结果，右侧是同一模型启用 lean-work 后的结果。</div>
  <div class="compareBox"><table class="measurements"><caption class="sr">开发与办公任务的输出 token、模型用时和验收结果</caption>
  <thead><tr><th scope="col">任务</th><th scope="col">输出 token</th><th scope="col">模型用时</th><th scope="col">两组交付核对</th></tr></thead>
- <tbody><tr><th scope="row">订单对账 · 复测</th><td data-col="输出 token"><b>少 73.1%</b><span>21,754 → 5,857</span></td><td data-col="模型用时"><b>少 78.5%</b><span>345.7 → 74.2 秒</span></td><td>3,619 笔实付订单，四区笔数、金额和字段名全部通过</td></tr><tr><th scope="row">命令行开发</th><td data-col="输出 token"><b>少 52.2%</b><span>20,910 → 9,996</span></td><td data-col="模型用时"><b>少 64.9%</b><span>468.2 → 164.3 秒</span></td><td>多个匹配、大小写、无结果提示和原数据保护都通过</td></tr><tr><th scope="row">导出故障排查</th><td data-col="输出 token"><b>少 32.0%</b><span>38,565 → 26,226</span></td><td data-col="模型用时"><b>少 43.6%</b><span>609.5 → 343.7 秒</span></td><td>查到 175 次导出失败，峰值均在 10:06</td></tr><tr><th scope="row">会议转 Excel</th><td data-col="输出 token"><b>少 55.2%</b><span>57,228 → 25,648</span></td><td data-col="模型用时"><b>少 62.0%</b><span>1,049.4 → 398.4 秒</span></td><td>7 项待办逐格核对，保留最后改派的负责人</td></tr><tr><th scope="row">命令行重构</th><td data-col="输出 token"><b>少 30.5%</b><span>26,894 → 18,691</span></td><td data-col="模型用时"><b>少 40.2%</b><span>412.6 → 246.8 秒</span></td><td>原有 12 个测试通过，4 个子命令行为保留</td></tr></tbody></table></div>
- <p class="compareNote minor">对账用写明字段名的复测，其余为首轮。输出含思考，模型用时按主任务累加。未启用时，制表任务额外排查过字体显示，后续会话可复用本机工具信息。</p>
+ <tbody><tr><th scope="row"><a href="https://github.com/0505ttt/lean-work/blob/main/docs/cases.md#orders">订单对账 · 复测</a></th><td data-col="输出 token"><b>少 73.1%</b><span>21,754 → 5,857</span></td><td data-col="模型用时"><b>少 78.5%</b><span>345.7 → 74.2 秒</span></td><td>3,619 笔实付订单，四区笔数、金额和字段名全部通过</td></tr><tr><th scope="row"><a href="https://github.com/0505ttt/lean-work/blob/main/docs/cases.md#cli">命令行开发</a></th><td data-col="输出 token"><b>少 52.2%</b><span>20,910 → 9,996</span></td><td data-col="模型用时"><b>少 64.9%</b><span>468.2 → 164.3 秒</span></td><td>多个匹配、大小写、无结果提示和原数据保护都通过</td></tr><tr><th scope="row"><a href="#case-log">导出故障排查</a></th><td data-col="输出 token"><b>少 32.0%</b><span>38,565 → 26,226</span></td><td data-col="模型用时"><b>少 43.6%</b><span>609.5 → 343.7 秒</span></td><td>查到 175 次导出失败，峰值均在 10:06</td></tr><tr><th scope="row"><a href="#case-minutes">会议转 Excel</a></th><td data-col="输出 token"><b>少 55.2%</b><span>57,228 → 25,648</span></td><td data-col="模型用时"><b>少 62.0%</b><span>1,049.4 → 398.4 秒</span></td><td>7 项待办逐格核对，保留最后改派的负责人</td></tr><tr><th scope="row"><a href="https://github.com/0505ttt/lean-work/blob/main/docs/cases.md#cli">命令行重构</a></th><td data-col="输出 token"><b>少 30.5%</b><span>26,894 → 18,691</span></td><td data-col="模型用时"><b>少 40.2%</b><span>412.6 → 246.8 秒</span></td><td>原有 12 个测试通过，4 个子命令行为保留</td></tr></tbody></table></div>
+ <p class="compareNote minor">输出 token 包含思考，模型用时按主任务各次请求累加。对账采用明确字段名后的结果，其余为首轮。</p>
 </section>
-<div class="see"><h2>交付结果，亲手核对</h2><p>改动下方的筛选条件，查看程序、表格和日志中实际得到的结果。</p></div>
+<div class="see"><h2>打开交付结果，逐项核对</h2><p>试试切换工单状态、查看临时改派的待办，或找出导出失败最多的那一分钟。</p></div>
  <fieldset id="choose" class="cases">
    <legend class="sr">选择工作场景</legend>
    <label><input type="radio" name="topic" value="api" checked><span><i>01</i>工单分页</span></label>
@@ -347,10 +362,11 @@ h2 span{display:inline-block}
  <details>
    <summary>查看实测方法和数据来源</summary>
    <div class="credits">
-    <p>用同一台电脑上的 ZCode 4.2.1 和 GLM-5.4 最高档做对照。先做 8 题，挑 4 题调换顺序复测，另加前端和 SQL。每题每批每组各一个新会话。一组直接使用 GLM-5.4，另一组显式启用 lean-work。上方精选两组均通过验收，且启用后输出和模型耗时都至少减少 30% 的任务。</p>
-    <p>把上述 14 组全部计入，启用 lean-work 后，输出从 395,443 降到 269,568 个 token，少了 31.8%。模型累计耗时从 6,568.5 秒降到 4,147.5 秒，少了 36.9%。自动验收分别通过 14 项和 13 项。首轮对账两组金额一致，启用后返回了数组，缺少对应字段名。明确字段后，两组均通过。制表复测包含一次异常请求的 103.6 秒等待，这段没有记录 token。</p>
-    <p>工单、报名表和日报的数据来自本地逐项运行交付代码的结果。会议表按原工作簿重排，分钟图由原始日志汇总并与交付报告核对。切换选项时读取预先保存的结果，整个页面可离线使用。</p>
-    <p>错误检出是事后对回归测试做的独立检查。每次只给同一份参考程序引入一种错误，用两组交出的测试分别检查。全部使用模拟材料。完整数据、原始程序和检查脚本在配套复核包。</p>
+    <p>用同一台电脑上的 ZCode 4.2.1 和 GLM-5.4 最高档做对照。共 14 类任务，其中 4 类调换顺序再测。每题每批每组各一个新会话。一组直接使用 GLM-5.4，另一组显式启用 lean-work。上方精选两组均通过验收，且启用后输出和模型耗时都至少减少 30% 的任务。</p>
+    <p>全部 18 组对照合计，输出从 543,307 降至 394,073 个 token，减少 27.5%。模型用时从 8,560.9 秒降至 6,101.3 秒，减少 28.7%。两组分别通过 18 项和 17 项自动验收。首轮对账的笔数和金额都正确，启用后的结果缺少具名字段。把字段名写进题目后，两组都通过了。</p>
+    <p>同一台电脑上的会话能复用工具信息。例如先执行的制表任务额外排查过字体显示。时间包含主任务中记录的异常等待。详细说明和分项数据见<a href="https://github.com/0505ttt/lean-work/blob/main/docs/cases.md#method">全部同题对照</a>。</p>
+    <p>工单、报名表和日报的数据来自本地逐项运行交付代码的结果。会议表按原工作簿重排，分钟图由原始日志汇总并与交付报告核对。切换选项时，页面会调出对应条件下保存的实测结果。</p>
+    <p>错误检出是事后对回归测试做的独立检查。每次只给同一份参考程序引入一种错误，用两组交出的测试分别检查。任务使用模拟材料。可直接<a href="https://github.com/0505ttt/lean-work/blob/main/examples/README.md#proof">核对工单代码、工作簿和逐次用量</a>，也可以<a href="https://github.com/0505ttt/lean-work/blob/main/examples/README.md#repeat">在自己的 ZCode 中重跑原题</a>。</p>
    </div>
  </details>
 </main>
@@ -372,7 +388,7 @@ h2 span{display:inline-block}
   </div>
 </section>
 <footer class="wrap"><span>lean-work　/　实测精选</span><span>2026.12.22</span></footer>
-<noscript>请在允许本地 JavaScript 的浏览器中打开此文件。</noscript>
+<noscript>请启用 JavaScript 以查看交付结果和切换筛选条件。</noscript>
 <script type="application/json" id="data">{"api":[[[[[[],6],[[102],6],[[103],6],[[],6]],[[[102],6],[[102,103],6]],[[[102,103],6],[[102,103],6]]],[[[[101],6],[[],6]],[[[101],6]],[[[101],6]]],[[[[101],6],[[102],6],[[103],6],[[104],6],[[105],6],[[106],6]],[[[101,102],6],[[102,103],6],[[103,104],6]],[[[101,102,103],6],[[102,103,104],6]]]],[[[[[102],4],[[103],4],[[105],4],[[106],4]],[[[102,103],4],[[105,106],4]],[[[102,103,105],4],[[106],4]]],[[[[101],2],[[104],2]],[[[101,104],2]],[[[101,104],2]]],[[[[101],6],[[102],6],[[103],6],[[104],6],[[105],6],[[106],6]],[[[101,102],6],[[103,104],6],[[105,106],6]],[[[101,102,103],6],[[104,105,106],6]]]]],"stock":[[[["东城","D1",1,4,false],["东城","D1",2,4,false],["东城","D1",3,4,false],["东城","D1",4,4,false],["东城","D1",4,4,false],["东城","D1",4,4,false],["东城","D1",1,4,false],["东城","D1",1,4,false],["东城","D1",1,4,false]],[["东城","D2",1,2,false],["东城","D2",2,2,false],["东城","D2",2,2,false],["东城","D2",2,2,false],["东城","D2",2,2,false],["东城","D2",2,2,false],["东城","D2",1,2,false],["东城","D2",1,2,false],["东城","D2",1,2,false]],[["西岸","W1",1,4,false],["西岸","W1",2,4,false],["西岸","W1",3,4,false],["西岸","W1",4,4,false],["西岸","W1",4,4,false],["西岸","W1",4,4,false],["西岸","W1",1,4,false],["西岸","W1",1,4,false],["西岸","W1",1,4,false]]],[[["东城","D2",1,2,false],["东城","D2",2,2,false],["东城","D2",2,2,false],["东城","D2",2,2,false],["东城","D2",2,2,false],["东城","D2",2,2,false],["东城","D2",1,2,false],["东城","D2",1,2,false],["东城","D2",1,2,false]],[["东城","D2",1,2,false],["东城","D2",2,2,false],["东城","D2",2,2,false],["东城","D2",2,2,false],["东城","D2",2,2,false],["东城","D2",2,2,false],["东城","D2",1,2,false],["东城","D2",1,2,false],["东城","D2",1,2,false]],[["西岸","W1",1,4,false],["西岸","W1",2,4,false],["西岸","W1",3,4,false],["西岸","W1",4,4,false],["西岸","W1",4,4,false],["西岸","W1",4,4,false],["西岸","W1",1,4,false],["西岸","W1",1,4,false],["西岸","W1",1,4,false]]],[[["西岸","W1",1,4,false],["西岸","W1",2,4,false],["西岸","W1",3,4,false],["西岸","W1",4,4,false],["西岸","W1",4,4,false],["西岸","W1",4,4,false],["西岸","W1",1,4,false],["西岸","W1",1,4,false],["西岸","W1",1,4,false]],[["西岸","W1",1,4,false],["西岸","W1",2,4,false],["西岸","W1",3,4,false],["西岸","W1",4,4,false],["西岸","W1",4,4,false],["西岸","W1",4,4,false],["西岸","W1",1,4,false],["西岸","W1",1,4,false],["西岸","W1",1,4,false]],[["西岸","W1",1,4,false],["西岸","W1",2,4,false],["西岸","W1",3,4,false],["西岸","W1",4,4,false],["西岸","W1",4,4,false],["西岸","W1",4,4,false],["西岸","W1",1,4,false],["西岸","W1",1,4,false],["西岸","W1",1,4,false]]],[[[null,null,0,0,true],[null,null,0,0,true],[null,null,0,0,true],[null,null,0,0,true],[null,null,0,0,true],[null,null,0,0,true],[null,null,0,0,true],[null,null,0,0,true],[null,null,0,0,true]],[[null,null,0,0,true],[null,null,0,0,true],[null,null,0,0,true],[null,null,0,0,true],[null,null,0,0,true],[null,null,0,0,true],[null,null,0,0,true],[null,null,0,0,true],[null,null,0,0,true]],[[null,null,0,0,true],[null,null,0,0,true],[null,null,0,0,true],[null,null,0,0,true],[null,null,0,0,true],[null,null,0,0,true],[null,null,0,0,true],[null,null,0,0,true],[null,null,0,0,true]]]],"daily":{"2026-12-20":[[1,0,0,0,0],[2,1,3000,0,3000],[3,0,0,0,0]],"2026-12-21":[[1,0,0,0,0],[2,0,0,0,0],[3,0,0,0,0]],"2026-12-22":[[1,2,3200,600,2600],[2,0,0,2500,-2500],[3,0,0,0,0]],"2026-12-23":[[1,0,0,900,-900],[2,1,4500,0,4500],[3,0,0,0,0]]},"tasks":[["编号","行动项","负责人","截止日期","待确认"],["A02","校对展签","许舒","2026-12-25","无"],["A03","补印手册","","2026-12-25","负责人"],["A05","导览试走","顾欣","2026-12-24","无"],["A07","整理无障碍路线","迟朗","","截止日期"],["A09","更新报名页","唐杏","2026-12-28","无"],["A10","准备答疑卡","","","负责人和截止日期"],["A12","汇总媒体名单","沈禾","2026-12-24","无"]],"log":[[0,0],[3,0],[2,2],[2,1],[0,0],[1,0],[32,29],[25,25],[26,26],[24,24],[15,13],[17,16],[24,23],[2,0],[2,0]]}</script>
 <script>'use strict'
 const $ = id=>document.getElementById(id)
@@ -567,9 +583,32 @@ function draw(){
   const note=fn[scene]()
   put('conclusion',note)
 }
-$('choose').addEventListener('change',init)
+const topics=Array.from(document.querySelectorAll('[name=topic]'))
+function followCaseLink(){
+  const target=topics.find(item=>location.hash==='#case-'+item.value)
+  if(!target)return false
+  target.checked=true
+  init()
+  if(target.value==='minutes'){
+    const all=document.querySelector('[name=scope][value="0"]')
+    if(all)all.click()
+  }
+  requestAnimationFrame(()=>{
+    $('choose').scrollIntoView({block:'start'})
+    target.focus({preventScroll:true})
+  })
+  return true
+}
+$('choose').addEventListener('change',()=>{
+  init()
+  if(location.protocol==='https:')history.replaceState(null,'','#case-'+scene)
+})
+window.addEventListener('hashchange',followCaseLink)
+for(const a of document.querySelectorAll('a[href^="#case-"]')){
+  a.addEventListener('click',()=>{if(location.hash===a.hash)followCaseLink()})
+}
 $('reset').addEventListener('click',init)
-init()
+if(!followCaseLink())init()
 $('copyPrompt').addEventListener('click',async()=>{
   const button=$('copyPrompt')
   try{

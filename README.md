@@ -55,7 +55,7 @@
 /skill lean-work 把 meeting.md 整理成待办表 actions.xlsx。负责人和日期按最后一次更正填写，缺失的标为待确认。交付前重新打开文件，逐项核对。
 ```
 
-[查看示例纪要](./examples/cases/minutes/meeting.md) · [下载实测生成的 Excel](https://github.com/0505ttt/lean-work/raw/refs/heads/main/examples/recorded/minutes-33/actions.xlsx)
+[查看纪要](./examples/cases/minutes/meeting.md) · [在线核对待办](https://lean-work-3ojc.zai.site/#case-minutes) · [下载 Excel](https://github.com/0505ttt/lean-work/raw/refs/heads/main/examples/recorded/minutes-33/actions.xlsx)
 
 </details>
 

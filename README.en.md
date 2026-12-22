@@ -55,7 +55,7 @@ Put your meeting notes in the project and change the filename in the prompt to m
 /skill lean-work Turn meeting.md into an Excel tracker named actions.xlsx. Apply the last correction to each owner and due date. Flag missing details for confirmation. Reopen the file to check every row.
 ```
 
-[Sample meeting notes](./examples/cases/minutes/meeting.md) · [Download the Excel file from the test](https://github.com/0505ttt/lean-work/raw/refs/heads/main/examples/recorded/minutes-33/actions.xlsx)
+[Meeting notes](./examples/cases/minutes/meeting.md) · [Check the rows (中文)](https://lean-work-3ojc.zai.site/#case-minutes) · [Download Excel](https://github.com/0505ttt/lean-work/raw/refs/heads/main/examples/recorded/minutes-33/actions.xlsx)
 
 </details>
 

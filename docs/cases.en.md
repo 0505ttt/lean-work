@@ -8,6 +8,8 @@ Same task, same machine and the same GLM-5.4 reasoning setting. One session ran 
 
 ## Engineering · Why did the same ticket appear twice?
 
+[Explore the two pages ↗](https://lean-work-3ojc.zai.site/#case-api)
+
 A support team needs a list of open tickets, two per page. The API sliced the list before filtering and used too small an offset. We ran the old and repaired implementations on the same six tickets.
 
 | Ticket list | Page 1 | Page 2 | Reported total |
@@ -32,6 +34,8 @@ We ran the session with lean-work first and the baseline last. Both passed the i
 
 ## Operations · Find an incident in 19,059 log lines
 
+[Inspect the failure timeline ↗](https://lean-work-3ojc.zai.site/#case-log)
+
 The task covered production traffic from 10:00 up to, but excluding, 10:15. Both sessions removed duplicates and health checks and found 7,220 business requests, including 245 failures.
 
 - The export endpoint accounted for 175 failures. Of those, 159 came from release r43.
@@ -51,6 +55,8 @@ Keeping the highest revision per order and removing duplicates left 6,000 orders
 <a id="excel"></a>
 
 ## Office work · Did the last correction make it into Excel?
+
+[Check all seven rows ↗](https://lean-work-3ojc.zai.site/#case-minutes)
 
 A meeting covered 12 items. At the end, the chair reassigned the exhibit labels from Gu Xin to Xu Shu and changed the due date to Friday. We reopened the workbook and checked the headers and seven outstanding tasks against the meeting notes, cell by cell.
 
