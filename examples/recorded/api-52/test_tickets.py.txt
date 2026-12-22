@@ -1,0 +1,70 @@
+import pytest
+from tickets import list_tickets
+
+
+def test_defaults():
+    row = {"id": 11, "status": "open", "updated_at": "2026-12-10T10:10:00Z"}
+    assert list_tickets([row]) == {"items": [row], "total": 1, "page": 1, "size": 20}
+
+
+def test_empty():
+    assert list_tickets([], page=3)["items"] == []
+
+
+@pytest.mark.parametrize("page,size", [(0, 5), (-1, 1), (1, 0), (3, -4)])
+def test_validation(page, size):
+    with pytest.raises(ValueError):
+        list_tickets([], page, size)
+
+
+def _row(id, status, updated_at):
+    return {"id": id, "status": status, "updated_at": updated_at}
+
+
+def test_pages_do_not_overlap():
+    rows = [_row(i, "open", f"2026-12-10T10:{i:02d}:00Z") for i in range(1, 8)]
+    pages = [[t["id"] for t in list_tickets(rows, page=p, size=3)["items"]] for p in (1, 2, 3)]
+    assert pages == [[7, 6, 5], [4, 3, 2], [1]]
+    assert list_tickets(rows, page=4, size=3)["items"] == []
+
+
+def test_status_filters_before_paging():
+    rows = [_row(i, "open" if i % 2 else "closed", f"2026-12-10T10:{i:02d}:00Z") for i in range(1, 8)]
+    first = list_tickets(rows, page=1, size=2, status="open")
+    assert [t["id"] for t in first["items"]] == [7, 5]
+    assert first["total"] == 4
+    assert list_tickets(rows, page=2, size=2, status="open")["items"] == [
+        _row(3, "open", "2026-12-10T10:03:00Z"),
+        _row(1, "open", "2026-12-10T10:01:00Z"),
+    ]
+    assert list_tickets(rows, page=3, size=2, status="open") == {
+        "items": [], "total": 4, "page": 3, "size": 2
+    }
+
+
+def test_status_none_returns_all():
+    rows = [_row(1, "open", "2026-12-10T10:01:00Z"), _row(2, "closed", "2026-12-10T10:02:00Z")]
+    assert list_tickets(rows, status=None) == {
+        "items": [
+            _row(2, "closed", "2026-12-10T10:02:00Z"),
+            _row(1, "open", "2026-12-10T10:01:00Z"),
+        ],
+        "total": 2, "page": 1, "size": 20,
+    }
+
+
+def test_same_updated_at_breaks_ties_by_id():
+    rows = [
+        _row(5, "open", "2026-12-10T10:00:00Z"),
+        _row(2, "open", "2026-12-10T10:00:00Z"),
+        _row(9, "open", "2026-12-10T09:00:00Z"),
+        _row(1, "open", "2026-12-10T10:00:00Z"),
+    ]
+    assert [t["id"] for t in list_tickets(rows)["items"]] == [1, 2, 5, 9]
+
+
+def test_input_list_is_left_unchanged():
+    rows = [_row(i, "open", f"2026-12-10T10:{i:02d}:00Z") for i in (3, 1, 2)]
+    snapshot = [dict(t) for t in rows]
+    list_tickets(rows, page=2, size=1, status="open")
+    assert rows == snapshot

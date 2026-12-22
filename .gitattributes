@@ -1,0 +1,2 @@
+# Preserve the CRLF bytes of the order export used for the paired trials.
+examples/cases/report/orders.csv -text whitespace=cr-at-eol

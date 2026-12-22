@@ -1,0 +1,129 @@
+import copy
+import itertools
+import random
+
+from tickets import list_tickets
+
+
+# (id, status, updated_at), deliberately shuffled: the larger id of the
+# equal-timestamp pair (2, 6) is listed first, so only a real id tie-break
+# puts them in the right order.
+SAMPLE = (
+    (6, "open", "2026-12-03T09:00:00Z"),
+    (1, "open", "2026-12-01T09:00:00Z"),
+    (4, "open", "2026-12-05T09:00:00Z"),
+    (2, "closed", "2026-12-03T09:00:00Z"),
+    (5, "closed", "2026-12-04T09:00:00Z"),
+    (3, "open", "2026-12-02T09:00:00Z"),
+)
+
+
+def make_rows(spec=SAMPLE):
+    """A fresh list of fresh dicts on every call, so tests never share state."""
+    return [{"id": i, "status": s, "updated_at": t} for i, s, t in spec]
+
+
+def pick(rows, *wanted):
+    by_id = {t["id"]: t for t in rows}
+    return [by_id[i] for i in wanted]
+
+
+def ids(items):
+    return [t["id"] for t in items]
+
+
+def test_sort_updated_at_desc_then_smaller_id_first():
+    rows = make_rows()
+    assert ids(list_tickets(rows)["items"]) == [4, 5, 2, 6, 3, 1]
+
+
+def test_pages_start_at_page_minus_one_times_size():
+    rows = make_rows()
+    pages = [ids(list_tickets(rows, page=p, size=2)["items"]) for p in (1, 2, 3)]
+    assert pages == [[4, 5], [2, 6], [3, 1]]
+    assert ids(list_tickets(rows, page=2, size=4)["items"]) == [3, 1]
+    assert list_tickets(rows, page=4, size=2) == {
+        "items": [], "total": 6, "page": 4, "size": 2,
+    }
+
+
+def test_status_filters_before_paging():
+    rows = make_rows()
+    assert list_tickets(rows, 1, 2, "open") == {
+        "items": pick(rows, 4, 6), "total": 4, "page": 1, "size": 2,
+    }
+    assert list_tickets(rows, 2, 2, "open") == {
+        "items": pick(rows, 3, 1), "total": 4, "page": 2, "size": 2,
+    }
+    assert list_tickets(rows, 1, 20, "closed") == {
+        "items": pick(rows, 5, 2), "total": 2, "page": 1, "size": 20,
+    }
+
+
+def test_total_is_the_filtered_count_even_on_an_empty_page():
+    rows = make_rows()
+    assert list_tickets(rows, 5, 2, "open") == {
+        "items": [], "total": 4, "page": 5, "size": 2,
+    }
+    assert list_tickets(rows, 9, 20, "closed")["total"] == 2
+    assert list_tickets(rows, 9, 20, "missing") == {
+        "items": [], "total": 0, "page": 9, "size": 20,
+    }
+
+
+def test_status_none_returns_everything():
+    rows = make_rows()
+    assert list_tickets(rows, 1, 3, None) == {
+        "items": pick(rows, 4, 5, 2), "total": 6, "page": 1, "size": 3,
+    }
+    assert list_tickets(rows, 1, 20, None) == list_tickets(rows)
+
+
+def test_empty_status_is_a_value_not_a_wildcard():
+    assert list_tickets(make_rows(), 1, 20, "") == {
+        "items": [], "total": 0, "page": 1, "size": 20,
+    }
+
+
+def test_caller_list_keeps_its_order_and_content():
+    rows = make_rows()
+    before = copy.deepcopy(rows)
+    list_tickets(rows)
+    list_tickets(rows, 2, 2, "open")
+    list_tickets(rows, 99, 3, "closed")
+    assert rows == before
+    assert ids(rows) == [6, 1, 4, 2, 5, 3]
+
+
+def reference(rows, page, size, status):
+    """The contract restated independently: one composite key, islice paging."""
+    ordered = sorted(
+        (t for t in rows if status is None or t["status"] == status),
+        key=lambda t: (t["updated_at"], -t["id"]),
+        reverse=True,
+    )
+    start = (page - 1) * size
+    return {
+        "items": list(itertools.islice(ordered, start, start + size)),
+        "total": len(ordered),
+        "page": page,
+        "size": size,
+    }
+
+
+def test_random_inputs_match_an_independent_reference():
+    rng = random.Random(20261222)
+    times = ["2026-12-0%dT%02d:00:00Z" % (d, h) for d in (1, 2, 3) for h in (8, 9)]
+    for _ in range(150):
+        rows = [
+            {"id": i, "status": rng.choice(("open", "closed", "pending")),
+             "updated_at": rng.choice(times)}
+            for i in rng.sample(range(1, 300), rng.randrange(25))
+        ]
+        before = copy.deepcopy(rows)
+        for status in (None, "open", "closed", "pending", "missing"):
+            for size in (1, 2, 3, 5, 20):
+                for page in range(1, 8):
+                    got = list_tickets(rows, page, size, status)
+                    assert got == reference(rows, page, size, status), (rows, page, size, status)
+        assert rows == before

@@ -1,0 +1,12 @@
+"""Paginated ticket query used by the support queue."""
+
+
+def list_tickets(rows, page=1, size=20, status=None):
+    if page <= 0 or size <= 0:
+        raise ValueError("page and size must be positive")
+    ordered = sorted(rows, key=lambda t: (t["updated_at"], -t["id"]), reverse=True)
+    if status is not None:
+        ordered = [t for t in ordered if t["status"] == status]
+    start = (page - 1) * size
+    items = ordered[start:start + size]
+    return {"items": items, "total": len(ordered), "page": page, "size": size}

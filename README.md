@@ -1,83 +1,111 @@
-# lean-work
+# ![lean-work · 少用 token，更快交付](./docs/assets/lean-work-zh.png)
 
-[English](./README.en.md)
+<p align="center">
+  <strong><a href="https://github.com/0505ttt/lean-work/raw/refs/heads/main/lean-work.zip">下载 Skill&nbsp;↓</a></strong> ·
+  <a href="#install">安装</a> ·
+  <a href="https://lean-work-3ojc.zai.site/">实测&nbsp;↗</a> ·
+  <a href="./README.en.md">English</a>
+</p>
 
-让 GLM Coding 干活更快、更省积分的 ZCode skill。加载后模型会换一种工作方式：少走步、少读上下文、思考和回复更短，同时守住质量底线。
+**lean-work 是 ZCode 的轻量 Skill。** 它让 GLM-5.4 一次查齐相关资料，减少重复读写，完成后用测试或数据核对结果。只需一个 Markdown 文件，模型和思考档位照旧。
 
-## 它解决什么问题
+## 修好分页，模型少用 162 秒
 
-用 GLM-5.4 时的一个常见感受：成果不错，但等得久、费积分。
+筛选「待处理」后，第二页又出现了第一页的工单。我们让 GLM-5.4 在最高思考档下修复同一份代码，并补上回归测试。
 
-耗时和积分主要花在两处（我在自己机器上的粗略估算，不同环境会有差别）：
+<picture>
+  <source media="(max-width: 650px)" srcset="./docs/assets/pagination-zh-mobile.png">
+  <img width="100%" src="./docs/assets/pagination-zh.png" alt="修复工单分页。GLM-5.4 启用 lean-work 后，输出从 14,973 降至 8,735 token，减少 41.7%。模型用时从 329.8 秒降至 167.5 秒，减少 49.2%。">
+</picture>
 
-- 每多一步（一次模型请求），至少多等十几秒。
-- 输出（含思考）的单价，大约是缓存命中输入的 15 倍。
+**两组修好的接口代码完全相同，都通过了 846 项独立检查。** 首轮里，启用 lean-work 后写的测试还多抓到一种错误。用户明明指定每页 2 条，接口却告诉前端每页有 20 条。
 
-所以省的要害是少走步、少写没用的思考，而不是少查资料。这个 skill 不改模型，也不改思考档位，只改变模型自己能控制的那部分。
+<details>
+<summary>查看首轮数据和检错方法</summary>
 
-## 它让模型怎么做
+| 首轮 | GLM-5.4 | GLM-5.4 + lean-work |
+|:--|--:|--:|
+| 输出 token | 14,973 | **8,735** |
+| 模型耗时 | 329.8 秒 | **167.5 秒** |
+| 检出错误 | 13 种 | **14 种** |
 
-| 场景 | 规则 |
-|---|---|
-| 简单问题 | 答案已经在读过的内容里，或者属于稳定的常识，就直接答，不规划、不调工具。 |
-| 做事 | 相互独立的工具调用放在同一步。认定第一个可行方案就动手，行不通再换。修 bug 先弄清预期行为，把报错压下去不算修好。不重复读刚写过的文件，不重跑已经通过的命令。 |
-| 读文件 | 先定位再按行读。命令输出太长就截断，或者存成文件只看摘要，但保留真实的退出码和报错行。 |
-| 回复 | 想清楚一次就做，不在思考里反复演练，不罗列自己能定的选项。最终答复只说改了什么、怎么验证的、哪些没验证。 |
-| 加载工具和 skill | 只在缺了它就做不对的时候才加载新的。 |
-| 验证 | 最后一次修改之后集中做一次验证（相关的测试、lint、构建）。修 bug 后重跑修复前失败的那项检查，并补上回归测试。 |
-| 收尾 | 达到验收标准就停，不扩大范围，不做没要求的事。 |
+相同的是修复后的 `tickets.py`，另写的测试各有不同。在一份正确的实现里逐一引入 16 种错误，再运行两组测试，记录它们分别检出了哪些错误。
 
-**三条底线，任何规则都不能压过：**
+[两轮检错结果](./docs/cases.md#pagination) · [核对修复文件和测试](./examples/README.md#proof)
 
-- 代码改动没验证不说做完。失败和没验证的部分如实报告。
-- 该由用户决定的事、有风险或不可逆的操作，先问用户。不绕过权限设置。
-- skill 是英文写的，但回复跟随用户使用的语言。
+</details>
 
-**和别的流程类 skill 怎么处：** 用户的明确指示和权限规则最高，其次是本 skill。遇到第三方 skill 或钩子要求的更重流程（先规划、先头脑风暴、完整调试流程、派子代理），默认按上面的精简做法，但要用一句话告诉用户跳过了什么、为什么。想反过来，改 `SKILL.md` 里的 Priority 一节即可。
+<a id="install"></a>
 
-## 安装
+## 在 ZCode 里用起来
 
-需要支持 skill 的 ZCode。
+1. **[下载 lean-work.zip](https://github.com/0505ttt/lean-work/raw/refs/heads/main/lean-work.zip)**，解压后把 `lean-work` 文件夹放进项目的 `.agents/skills/`。如果目录不存在，先建好。最后确认能看到 [`.agents/skills/lean-work/SKILL.md`](./.agents/skills/lean-work/SKILL.md)。
+2. **新建任务**，输入 `/skill lean-work`，空一格写下需求和验收条件。比如在工单项目里直接发这句。
 
-所有项目都能用：
-
-```bash
-git clone https://github.com/0505ttt/lean-work.git
-mkdir -p ~/.agents/skills
-cp -R lean-work/.agents/skills/lean-work ~/.agents/skills/
+```text
+/skill lean-work 筛选待处理工单后，第二页又出现了第一页的工单。修好分页，保持接口不变，补一个在旧代码上会失败的回归测试。
 ```
 
-只在某个项目里用：把 `.agents/skills/lean-work/` 放进项目根目录。
+<details>
+<summary>办公任务怎么写？</summary>
 
-装好之后直接提需求，它会按描述自动触发。想强制加载，在任务前加 `/skill lean-work`。
+把会议纪要放进项目，按实际文件名修改下面这句。
 
-## 实测结果
+```text
+/skill lean-work 把 meeting.md 整理成待办表 actions.xlsx。负责人和日期按最后一次更正填写，缺失的标为待确认。交付前重新打开文件，逐项核对。
+```
 
-**样本很小，不构成结论。** 我只在 ZCode 4.0.0 加 GLM-5.4（默认档位）上，对同一道调试任务各跑了 1 次：给一个背单词脚本修一个数组越界，并补上测试。A 组不加载 skill，B 组用 `/skill lean-work` 强制加载。
+[查看示例纪要](./examples/cases/minutes/meeting.md) · [下载实测生成的 Excel](https://github.com/0505ttt/lean-work/raw/refs/heads/main/examples/recorded/minutes-33/actions.xlsx)
 
-| | A 组：不加载 | B 组：加载 lean-work |
-|---|---|---|
-| 步数（模型请求数） | 12 | 11 |
-| 积分（牌价） | 298.9 | 193.6 |
-| 模型耗时 | 450 秒 | 357 秒 |
-| 输出 token（含思考） | 35,163 | 20,221 |
-| 自动验收 | 通过 | 通过 |
-| 中途加载的其他 skill | 3 个 | 0 个 |
+</details>
 
-- 积分是按 BigModel 官方系数折算的牌价，实际扣减看时段。
-- 自动验收检查了三件事：原有测试全部通过；新增了一个在修复前会失败的回归测试；原来报错的命令不再报错。
-- A 组照着已装的 superpowers 流程走（系统化调试、TDD、完成前验证）。B 组说明之后跳过了这套流程。
-- **没有做人工盲评**，所以“质量不降”目前只有自动验收这一层证据。概念讲解、查资料、重构这几类任务没有成对的数据。
+<details>
+<summary>在多个项目里共用同一个 Skill</summary>
 
-这些数字只能说明这一次少了，不能说明它一定有效。欢迎在自己的任务上对比。
+把解压后的 `lean-work` 文件夹放到 `~/.agents/skills/`。项目安装和全局安装任选一种即可。若已安装过，请先保留自己的改动。
 
-## 已知问题
+如果已经克隆了本仓库，也可以在仓库根目录执行下面的命令。它会保留已有的同名目录。
 
-- **在需要人工批准的权限模式下可能停住。** “输出太长就存成文件”这条规则会让模型把日志写到临时目录。在 ZCode 的 build 模式下这要人工点同意，会话会一直等。
-- **它和强制流程的插件方向相反。** 例如 superpowers 的钩子要求“只要可能相关就必须调 skill”“先头脑风暴”“先写失败测试”。两者谁优先没有定论，Priority 一节是我做的取舍，可以改。
-- **有两样东西它管不到：** 会话的思考档位，以及每次请求的固定开销（工具定义、skill 清单等）。想省这一块，要另外精简插件和 skill 的数量。
-- 只在 ZCode 加 GLM-5.4 上试过。其他支持 skill 的工具理论上可用，没有测试。
+```bash
+if [ -e "$HOME/.agents/skills/lean-work" ]; then
+  printf '%s\n' '已有 lean-work，保留当前版本。'
+else
+  mkdir -p "$HOME/.agents/skills" &&
+    cp -R .agents/skills/lean-work "$HOME/.agents/skills/"
+fi
+```
 
-## License
+</details>
 
-[MIT](./LICENSE)
+## 对账、制表、排障，分别省了多少？
+
+以下案例中，两组都通过了相同的验收。启用 lean-work 后，输出 token 和模型用时均减少了至少 30%。
+
+| 任务与验收结果 | 输出 ↓ | 用时 ↓ |
+|:--|--:|--:|
+| **[订单对账](./docs/cases.md#orders)**<br>核对四个地区的 3,619 笔实付订单 | **73.1%** | **78.5%** |
+| **[纪要转 Excel](./docs/cases.md#excel)**<br>7 项待办，含临时改派的负责人 | **55.2%** | **62.0%** |
+| **[新增查找命令](./docs/cases.md#cli)**<br>忽略大小写，原始数据不变 | **52.2%** | **64.9%** |
+| **[网关排障](./docs/cases.md#incident)**<br>从 19,059 行日志查出 175 次导出失败 | **32.0%** | **43.6%** |
+| **[命令行重构](./docs/cases.md#cli)**<br>保留 4 个子命令，12 个测试通过 | **30.5%** | **40.2%** |
+
+**把先后顺序换过来，还能省吗？** 制表和分页都换序复测了。两轮合计，制表的输出少了 **45.4%**，模型用时少了 **50.9%**。分页的输出少了 **32.1%**，模型用时少了 **39.4%**。
+
+[看实际交付](https://lean-work-3ojc.zai.site/#choose) · [查看全部对照](./docs/cases.md#method) · [用四道原题复测](./examples/README.md#repeat)
+
+<details>
+<summary>测试环境与数据来源</summary>
+
+用同一台电脑上的 ZCode 4.2.1 和 GLM-5.4 最高档处理模拟业务材料。对账取写明字段名后的复测，其余展示首轮。输出 token 含思考，模型用时为主任务各次模型请求用时之和。
+
+[图表原值](./examples/selected.csv) · [逐次用量](./examples/recorded/usage.csv) · [交付文件](./examples/recorded/) · [统计方法](./docs/cases.md#method)
+
+</details>
+
+## 它把时间省在哪儿？
+
+读取大文件时，先用工具算出总数和异常项。修代码时，先复现，再修改，最后重跑失败用例。生成表格时，重新打开成品核对数据。输入没变、已经验证过的步骤，可以直接复用结果。
+
+项目规则、用户要求和必要的审批始终保留。可以直接[阅读完整的 Skill](./.agents/skills/lean-work/SKILL.md)，按团队习惯调整。
+
+[安装使用](#install) · [English](./README.en.md) · [MIT License](./LICENSE)

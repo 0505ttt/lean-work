@@ -1,0 +1,14 @@
+"""Paginated ticket query used by the support queue."""
+
+
+def list_tickets(rows, page=1, size=20, status=None):
+    if page <= 0 or size <= 0:
+        raise ValueError("page and size must be positive")
+    matched = [t for t in rows if status is None or t["status"] == status]
+    # Sort the copy, never the caller's list. The id pass runs first so that the
+    # stable updated_at pass leaves the smaller id first on equal timestamps.
+    matched.sort(key=lambda t: t["id"])
+    matched.sort(key=lambda t: t["updated_at"], reverse=True)
+    start = (page - 1) * size
+    items = matched[start:start + size]
+    return {"items": items, "total": len(matched), "page": page, "size": size}

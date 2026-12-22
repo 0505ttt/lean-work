@@ -1,83 +1,111 @@
-# lean-work
+# ![lean-work · Fewer tokens. Faster delivery.](./docs/assets/lean-work-en.png)
 
-[中文说明](./README.md)
+<p align="center">
+  <strong><a href="https://github.com/0505ttt/lean-work/raw/refs/heads/main/lean-work.zip">Download&nbsp;↓</a></strong> ·
+  <a href="#install">Install</a> ·
+  <a href="https://lean-work-3ojc.zai.site/">Results&nbsp;↗</a> ·
+  <a href="./README.md">中文</a>
+</p>
 
-A ZCode skill that makes GLM Coding work faster and cost fewer credits. Once loaded, the model works differently: fewer steps, less context read, shorter thinking and replies, with the quality floor held.
+**lean-work is a single-file Skill for ZCode.** It guides GLM-5.4 to gather related inputs together, avoid repeated work and verify the result before handing it over. Keep your existing model and reasoning settings.
 
-## The problem it addresses
+## 162 seconds saved
 
-A common experience with GLM-5.4: the result is good, but it takes long and burns credits.
+A support agent filtered for pending tickets and saw the same ticket on two consecutive pages. We gave GLM-5.4 the same code and asked it to fix pagination and add regression tests. Both sessions used the highest reasoning setting.
 
-Time and credits mostly go to two things (rough estimates from my own machine; yours will differ):
+<picture>
+  <source media="(max-width: 650px)" srcset="./docs/assets/pagination-en-mobile.png">
+  <img width="100%" src="./docs/assets/pagination-en.png" alt="Ticket pagination on GLM-5.4, with and without lean-work. Output tokens dropped from 14,973 to 8,735 (41.7%). Model time dropped from 329.8 to 167.5 seconds (49.2%).">
+</picture>
 
-- Every extra step (one model request) costs at least another ten-odd seconds of waiting.
-- Output (thinking included) is priced about 15 times higher than cache-hit input.
+**The two fixes were identical and passed all 846 independent checks.** In the first round, the tests written with lean-work caught one more fault. The caller requested two tickets per page, but the API reported a page size of 20.
 
-So the lever is fewer steps and less needless thinking, not less research. This skill changes neither the model nor the reasoning level, only the part the model controls.
+<details>
+<summary>First-round figures and regression test coverage</summary>
 
-## What it makes the model do
+| First run | GLM-5.4 | GLM-5.4 + lean-work |
+|:--|--:|--:|
+| Output tokens | 14,973 | **8,735** |
+| Model time | 329.8 s | **167.5 s** |
+| Faults caught | 13 | **14** |
 
-| Situation | Rule |
-|---|---|
-| Simple question | If the answer is in what you already read this session, or is stable general knowledge, answer directly. No plan, no tools. |
-| Getting work done | Send independent tool calls in one step. Commit to the first approach that does what was asked; switch only when it falls short. For a bug, learn the intended behavior first. Silencing the error is not a fix. Don't re-read a file you just wrote, or re-run a command that passed. |
-| Reading | Locate first, then read by line range. Truncate large command output, or save it to a file and read a summary, keeping the real exit status and the failure lines. |
-| Replying | Think it through once, then act. Don't rehearse alternatives or list options you could decide yourself. The final reply says what changed, how it was verified, and what was not. |
-| Loading tools and skills | Load a new one only when the task cannot be done correctly without it. |
-| Verifying | After the last edit, run one focused verification (the relevant tests, lint, build). For a bug fix, re-run the check that failed before the fix and add a regression test. |
-| Stopping | Stop when the acceptance criteria are met. Don't widen the scope or do unrequested work. |
+The repaired `tickets.py` files matched byte for byte. The regression tests differed. We introduced 16 faults into a correct reference implementation, one at a time, and ran each test suite against every fault.
 
-**Three floors no rule can override:**
+[Compare both rounds](./docs/cases.en.md#pagination) · [Check the files yourself](./examples/README.md#run-the-comparison)
 
-- Never claim a code change is done before verifying it. Report failures and unverified parts as they are.
-- Ask the user first when the choice is theirs to live with, or the action is risky or irreversible. Never work around permission settings.
-- The skill is written in English, but replies follow the user's language.
+</details>
 
-**How it relates to other process skills:** the user's explicit instructions and permission rules come first, then this skill. When a third-party skill or hook demands a heavier process (planning first, brainstorming, a full debugging workflow, subagents), the lean rules apply by default, and the model tells the user in one sentence what it skipped and why. Prefer the opposite? Edit the Priority section in `SKILL.md`.
+<a id="install"></a>
 
-## Install
+## Get started in ZCode
 
-Requires ZCode with skill support.
+1. **[Download lean-work.zip](https://github.com/0505ttt/lean-work/raw/refs/heads/main/lean-work.zip)** and extract it. Put the resulting `lean-work` folder under `.agents/skills/` at the root of your project. Create the directories if needed. Check that the file is at [`.agents/skills/lean-work/SKILL.md`](./.agents/skills/lean-work/SKILL.md).
+2. **Start a new task** with `/skill lean-work`, a space and a description of what you need. Include a way to check the result. For a project with a ticket API, try this prompt.
 
-Available in every project:
-
-```bash
-git clone https://github.com/0505ttt/lean-work.git
-mkdir -p ~/.agents/skills
-cp -R lean-work/.agents/skills/lean-work ~/.agents/skills/
+```text
+/skill lean-work After filtering for pending tickets, the same ticket appears on two consecutive pages. Fix pagination, keep the API unchanged and add a regression test that fails on the old code.
 ```
 
-For one project only: copy `.agents/skills/lean-work/` into that project's root.
+<details>
+<summary>Try an office task</summary>
 
-Once installed, just ask for what you need and it triggers from its description. To force it, put `/skill lean-work` before the task.
+Put your meeting notes in the project and change the filename in the prompt to match.
 
-## Measured results
+```text
+/skill lean-work Turn meeting.md into an Excel tracker named actions.xlsx. Apply the last correction to each owner and due date. Flag missing details for confirmation. Reopen the file to check every row.
+```
 
-**Small sample; not a conclusion.** I ran one debugging task once with and once without the skill, on ZCode 4.0.0 with GLM-5.4 at the default reasoning level: fix an out-of-range error in a vocabulary-review script and add a test. Group A had no skill loaded. Group B was force-loaded with `/skill lean-work`.
+[Sample meeting notes](./examples/cases/minutes/meeting.md) · [Download the Excel file from the test](https://github.com/0505ttt/lean-work/raw/refs/heads/main/examples/recorded/minutes-33/actions.xlsx)
 
-| | A: without | B: with lean-work |
-|---|---|---|
-| Steps (model requests) | 12 | 11 |
-| Credits (list price) | 298.9 | 193.6 |
-| Model time | 450 s | 357 s |
-| Output tokens (thinking included) | 35,163 | 20,221 |
-| Automated acceptance | passed | passed |
-| Other skills loaded along the way | 3 | 0 |
+</details>
 
-- Credits are list price, computed with BigModel's public coefficients. What you are actually charged depends on the time of day.
-- Automated acceptance checked three things: the existing tests still pass; a regression test was added that fails on the unfixed code; the command that used to error no longer does.
-- Group A followed the installed superpowers workflow (systematic debugging, TDD, verification before completion). Group B said so and skipped it.
-- **There was no blind grading**, so "same quality" currently rests on automated acceptance alone. The other task types (explaining a concept, research with sources, refactoring) have no paired data.
+<details>
+<summary>Use the same Skill across projects</summary>
 
-These numbers show that one run came out cheaper. They do not show the skill works. Try it on your own tasks and compare.
+Move the extracted `lean-work` folder to `~/.agents/skills/` for a user-wide installation. Choose either this approach or the project installation. Preserve any local edits when updating.
 
-## Known issues
+If you cloned this repository, run the following command from its root. It leaves an existing installation in place.
 
-- **It can stall under permission modes that need approval.** The "save large output to a file" rule makes the model write logs to a temp directory. In ZCode's build mode that needs a manual approval, and the session waits.
-- **It points the opposite way from workflow-enforcing plugins.** For example, the superpowers hook requires calling a skill whenever one might apply, brainstorming first, and writing a failing test first. Which side wins is unsettled. The Priority section is my call, and you can change it.
-- **Two things are out of reach:** the session's reasoning level, and the fixed per-request overhead (tool definitions, the skill list, and so on). Cutting that means trimming plugins and skills.
-- Tested only on ZCode with GLM-5.4. Other skill-capable tools should work in principle, but are untested.
+```bash
+if [ -e "$HOME/.agents/skills/lean-work" ]; then
+  printf '%s\n' 'Found lean-work. Keeping your local version.'
+else
+  mkdir -p "$HOME/.agents/skills" &&
+    cp -R .agents/skills/lean-work "$HOME/.agents/skills/"
+fi
+```
 
-## License
+</details>
 
-[MIT](./LICENSE)
+## What about reports, spreadsheets and debugging?
+
+Both outputs passed the same checks in each example below. We selected cases where output tokens and model time both fell by at least 30%.
+
+| Task and verified result | Output ↓ | Time ↓ |
+|:--|--:|--:|
+| **[Order totals](./docs/cases.en.md#orders)**<br>3,619 paid orders across four regions | **73.1%** | **78.5%** |
+| **[Excel tracker](./docs/cases.en.md#excel)**<br>Seven tasks with the final owners | **55.2%** | **62.0%** |
+| **[CLI search](./docs/cases.en.md#cli)**<br>Case-insensitive matches and unchanged input | **52.2%** | **64.9%** |
+| **[Log analysis](./docs/cases.en.md#incident)**<br>175 failed exports in 19,059 log lines | **32.0%** | **43.6%** |
+| **[CLI refactor](./docs/cases.en.md#cli)**<br>Four commands and 12 passing tests | **30.5%** | **40.2%** |
+
+**Did the savings hold in reverse order?** We repeated the Excel and pagination tasks with the order reversed. Across both rounds, Excel used **45.4% fewer output tokens and 50.9% less model time**. Pagination used **32.1% fewer output tokens and 39.4% less model time**.
+
+[Explore outputs (中文)](https://lean-work-3ojc.zai.site/#choose) · [See all comparisons](./docs/cases.en.md#method) · [Rerun four tasks](./examples/README.md#run-the-comparison)
+
+<details>
+<summary>Test setup and source data</summary>
+
+We used synthetic inputs on one machine running ZCode 4.2.1 with GLM-5.4 at its highest reasoning setting. Order totals use the follow-up prompt with explicit field names. The other examples show the first round. Output tokens include reasoning. Model time sums request durations in the main task.
+
+[Chart data](./examples/selected.csv) · [Usage by request](./examples/recorded/usage.csv) · [Saved outputs](./examples/recorded/) · [Method](./docs/cases.en.md#method)
+
+</details>
+
+## How it works
+
+For large files, compute totals and flag exceptions with tools. For code, reproduce the failure, make the change and rerun the failing case. For a spreadsheet, reopen the workbook and check its contents. Reuse valid checks when the inputs have stayed the same.
+
+User instructions, project rules and required approvals still apply. [Read the Skill](./.agents/skills/lean-work/SKILL.md) and adapt it to your team.
+
+[Install](#install) · [中文](./README.md) · [MIT License](./LICENSE)

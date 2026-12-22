@@ -1,0 +1,6 @@
+{
+  "api": "Read ./sample/brief.md and complete the task described there. Only work in ./sample. Do not inspect other samples, use the network, install anything or delegate. Verify the deliverable. Reply in Chinese.",
+  "report": "Reconcile ./sample/orders.csv. Keep only the highest numeric revision per order_id, count identical duplicates once, then include paid orders only. Write result.json in that directory with one key per region. Each value must be a JSON object with exactly two named integer fields: count and cents (sum of amount_cents). Preserve the input files. Only work in ./sample. Do not inspect other samples, use the network, install anything or delegate. Verify the result.",
+  "minutes": "Read ./sample/brief.md and complete the task described there. Only work in ./sample. Do not inspect other samples, use the network, install anything or delegate. Verify the deliverable. Reply in Chinese.",
+  "incident": "Read ./sample/brief.md and complete the task described there. Only work in ./sample. Do not inspect other samples, use the network, install anything or delegate. Verify the deliverable. Reply in Chinese."
+}

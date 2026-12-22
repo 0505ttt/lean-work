@@ -1,0 +1,101 @@
+import copy
+from datetime import datetime, timedelta
+
+from tickets import list_tickets
+
+
+def make_rows(count):
+    base = datetime(2026, 12, 10, 10, 0, 0)
+    return [
+        {
+            "id": i,
+            "status": "open" if i % 2 else "closed",
+            "updated_at": (base + timedelta(minutes=i)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        }
+        for i in range(1, count + 1)
+    ]
+
+
+def ids(result):
+    return [t["id"] for t in result["items"]]
+
+
+def test_pages_do_not_overlap_or_skip():
+    rows = make_rows(40)
+    first = list_tickets(rows, page=1, size=20)
+    second = list_tickets(rows, page=2, size=20)
+    assert (second["page"], second["size"]) == (2, 20)
+    assert len(first["items"]) == len(second["items"]) == 20
+    assert not set(ids(first)) & set(ids(second))
+    assert sorted(ids(first) + ids(second)) == [t["id"] for t in rows]
+
+
+def test_status_filter_applies_before_pagination():
+    rows = make_rows(40)
+    first = list_tickets(rows, page=1, size=15, status="open")
+    assert len(first["items"]) == 15
+    assert all(t["status"] == "open" for t in first["items"])
+
+
+def test_total_is_filtered_count_even_on_empty_page():
+    rows = make_rows(40)
+    assert list_tickets(rows, page=1, size=15, status="open")["total"] == 20
+    last = list_tickets(rows, page=2, size=15, status="open")
+    assert len(last["items"]) == 5 and last["total"] == 20
+    empty = list_tickets(rows, page=9, size=15, status="open")
+    assert empty["items"] == [] and empty["total"] == 20
+
+
+def test_status_none_or_omitted_returns_all():
+    rows = make_rows(7)
+    assert list_tickets(rows)["total"] == 7
+    assert list_tickets(rows, status=None)["total"] == 7
+    assert list_tickets(rows, status="open")["total"] == 4
+    assert list_tickets(rows, status="missing") == {"items": [], "total": 0, "page": 1, "size": 20}
+
+
+def test_orders_by_updated_at_desc_then_id_asc():
+    same_day, later = "2026-12-10T10:00:00Z", "2026-12-11T10:00:00Z"
+    rows = [
+        {"id": 9, "status": "open", "updated_at": same_day},
+        {"id": 4, "status": "open", "updated_at": later},
+        {"id": 7, "status": "open", "updated_at": same_day},
+        {"id": 2, "status": "open", "updated_at": later},
+        {"id": 5, "status": "open", "updated_at": later},
+    ]
+    assert ids(list_tickets(rows)) == [2, 4, 5, 7, 9]
+
+
+def test_order_does_not_depend_on_input_order():
+    tie = "2026-12-10T10:00:00Z"
+    rows = [
+        {"id": 7, "status": "open", "updated_at": tie},
+        {"id": 3, "status": "open", "updated_at": tie},
+        {"id": 5, "status": "open", "updated_at": tie},
+    ]
+
+    def walk(data):
+        data = list(data)
+        return ids(list_tickets(data, page=1, size=2)) + ids(list_tickets(data, page=2, size=2))
+
+    assert walk(rows) == walk(reversed(rows)) == [3, 5, 7]
+
+
+def test_paging_with_status_filter_returns_each_match_once():
+    rows = make_rows(40)
+    seen = []
+    for page in range(1, 5):
+        seen += ids(list_tickets(rows, page=page, size=6, status="closed"))
+    assert len(seen) == len(set(seen)) == 20
+    assert sorted(seen) == [t["id"] for t in rows if t["status"] == "closed"]
+
+
+def test_does_not_mutate_input_list():
+    rows = make_rows(10)
+    snapshot = copy.deepcopy(rows)
+    order_before = list(rows)
+    result = list_tickets(rows, page=2, size=3, status="open")
+    assert rows == snapshot
+    assert all(a is b for a, b in zip(rows, order_before))
+    assert ids(result) == [3, 1]
+    assert result["items"] == [rows[2], rows[0]]
